@@ -10,7 +10,7 @@
 use pyo3::class::basic::CompareOp;
 use pyo3::exceptions::PyAssertionError;
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyTuple};
+use pyo3::types::{PyDict, PyList, PyTuple};
 
 use crate::dim::Dim;
 use crate::errors::EIncompatibleUnits;
@@ -323,7 +323,7 @@ impl Quantity {
         py: Python<'py>,
         other: Bound<'py, PyAny>,
     ) -> PyResult<Py<PyAny>> {
-        if is_arraylike(&other) {
+        if is_arraylike(&other) || other.is_instance_of::<PyList>() {
             let lhs = QuantityNP::from_quantity(py, &slf.borrow())?;
             let rhs = QuantityNP::coerce(py, &other)?;
             return Ok(lhs.mul(py, &rhs)?.into_pyobject(py)?.into_any().unbind());

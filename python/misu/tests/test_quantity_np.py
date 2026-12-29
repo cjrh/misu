@@ -18,6 +18,7 @@ from misu import (
     kg,
     lb,
     m,
+    mA,
     s,
 )
 
@@ -32,6 +33,18 @@ def test_constructor_from_array():
     qnp = QuantityNP(np.array([1.0, 2.0, 3.0])) * kg
     assert isinstance(qnp, QuantityNP)
     assert list(qnp.magnitude) == [1.0, 2.0, 3.0]
+
+
+@pytest.mark.parametrize("values", [[], [3], [1, 2, 4.5]])
+def test_multiply_list_by_unit(values):
+    for result in (values * mA, mA * values):
+        assert isinstance(result, QuantityNP)
+        np.testing.assert_allclose(result >> mA, values)
+
+
+def test_multiply_nested_list_by_unit():
+    with pytest.raises(TypeError):
+        [[1, 2], [3, 4]] * kg
 
 
 def test_unit_as_tuple():
